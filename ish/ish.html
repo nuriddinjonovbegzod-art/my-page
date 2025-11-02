@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restoran Menyusi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6cc 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(196, 30, 58, 0.3);
+        }
+
+        header h1 {
+            color: white;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #ffe6cc;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            background: white;
+            color: #c41e3a;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(196, 30, 58, 0.3);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(196, 30, 58, 0.3);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            color: #8b0000;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .card-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .card-button:hover {
+            background: linear-gradient(135deg, #ff8c00 0%, #ff7700 100%);
+            transform: scale(1.05);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: scale(0.7) translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #c41e3a;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #fff5e6;
+        }
+
+        .modal-close:hover {
+            background: #c41e3a;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-title {
+            font-size: 2em;
+            color: #c41e3a;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .modal-description {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .tab-button {
+                padding: 12px 20px;
+                font-size: 1em;
+            }
+
+            .tab-content.active {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Milliy Taomlar</h1>
+            <p>Eng mazali va sifatli taomlar</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab('baliq')">🐟 Baliq</button>
+            <button class="tab-button" onclick="openTab('shashlik')">🍖 Shashlik</button>
+            <button class="tab-button" onclick="openTab('ichimlik')">🥤 Ichimlik</button>
+            <button class="tab-button" onclick="openTab('salatlar')">🥗 Salatlar</button>
+        </div>
+
+        <div id="baliq" class="tab-content active">
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&h=600&fit=crop" alt="Qovurilgan Baliq" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Qovurilgan Baliq</h3>
+                    <button class="card-button" onclick="openModal('Qovurilgan Baliq', 'Yangi baliq filesi, limon, sarimsoq, zira, ko\'k va qizil qalampir, zaytun moyi, tuz va murch.')">Tarkibi</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1580959375944-0b6e0dd83211?w=800&h=600&fit=crop" alt="Baliq Sho'rva" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Baliq Sho'rva</h3>
+                    <button class="card-button" onclick="openModal('Baliq Sho\'rva', 'Baliq, kartoshka, sabzi, piyoz, pomidor, zaytun moyi, ko\'katlar, tuz va ziravorlar.')">Tarkibi</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1625944230945-1b7dd3b949ab?w=800&h=600&fit=crop" alt="Baliq Kebab" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Baliq Kebab</h3>
+                    <button class="card-button" onclick="openModal('Baliq Kebab', 'Baliq bo\'laklari, qizil va yashil qalampir, piyoz, pomidor, limon sharbati, zaytun moyi va ziravorlar.')">Tarkibi</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="shashlik" class="tab-content">
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&h=600&fit=crop" alt="Qo'y Shashligi" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Qo'y Shashligi</h3>
+                    <button class="card-button" onclick="openModal('Qo\'y Shashligi', 'Qo\'y go\'shti, piyoz, sirka, qora murch, zira, koriander, tuz va ko\'katlar.')">Tarkibi</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=800&h=600&fit=crop" alt="Tovuq Shashligi" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Tovuq Shashligi</h3>
+                    <button class="card-button" onclick="openModal('Tovuq Shashligi', 'Tovuq go\'shti, qatiq, sarimsoq, limon, paprika, zaytun moyi, tuz va murch.')">Tarkibi</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1529042410759-befb1204b468?w=800&h=600&fit=crop" alt="Mol Go'shti Shashligi" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Mol Go'shti Shashligi</h3>
+                    <button class="card-button" onclick="openModal('Mol Go\'shti Shashligi', 'Mol go\'shti, piyoz, qizil qalampir, sarimsoq, zaytun moyi, rozmarin va ziravorlar.')">Tarkibi</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="ichimlik" class="tab-content">
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=800&h=600&fit=crop" alt="Limonad" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Limonad</h3>
+                    <button class="card-button" onclick="openModal('Limonad', 'Yangi siqilgan limon, muz, shakar, yalpiz barglari va gazlangan suv.')">Tarkibi</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800&h=600&fit=crop" alt="Meva Sharbati" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Meva Sharbati</h3>
+                    <button class="card-button" onclick="openModal('Meva Sharbati', 'Aralash mevalar (qulupnay, anor, apelsin), asal, limon va muz.')">Tarkibi</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800&h=600&fit=crop" alt="Ko'k Choy" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Ko'k Choy</h3>
+                    <button class="card-button" onclick="openModal('Ko\'k Choy', 'Ko\'k choy barglari, yangi qaynatilgan suv, limon, yalpiz va shakar (ixtiyoriy).')">Tarkibi</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="salatlar" class="tab-content">
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&h=600&fit=crop" alt="Achiq-chuchuk" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Achiq-chuchuk</h3>
+                    <button class="card-button" onclick="openModal('Achiq-chuchuk', 'Pomidor, bodring, piyoz, ko\'katlar, sirka, tuz va qora murch.')">Tarkibi</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=800&h=600&fit=crop" alt="Yunon Salatasi" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Yunon Salatasi</h3>
+                    <button class="card-button" onclick="openModal('Yunon Salatasi', 'Pomidor, bodring, piyoz, zaytun, feta pishloq, zaytun moyi, limon va oregano.')">Tarkibi</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1546793665-c74683f339c1?w=800&h=600&fit=crop" alt="Sabzavotli Salat" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Sabzavotli Salat</h3>
+                    <button class="card-button" onclick="openModal('Sabzavotli Salat', 'Karam, sabzi, bodring, qizil qalampir, zaytun moyi, sirka, ko\'katlar va tuz.')">Tarkibi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal" onclick="closeModalOutside(event)">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <p class="modal-description" id="modal-description"></p>
+        </div>
+    </div>
+
+    <script>
+        function openTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-button');
+            
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            buttons.forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function openModal(title, description) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-description').textContent = description;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function closeModalOutside(event) {
+            if (event.target.id === 'modal') {
+                closeModal();
+            }
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
